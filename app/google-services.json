@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "61465155983",
+    "project_id": "eventofe-e7e78",
+    "storage_bucket": "eventofe-e7e78.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:61465155983:android:08444bb6488c5964e393fa",
+        "android_client_info": {
+          "package_name": "com.maestrocorona.appferia"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDu-tRMPW1-1UKNrQBOvT51ylYnKpwPmIw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

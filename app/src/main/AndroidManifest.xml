@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
@@ -12,28 +13,33 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AppFeria"
         tools:targetApi="31">
+
+        <!-- SplashActivity será la que arranque primero -->
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.AppFeria">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Tu actividad principal normal -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.AppFeria">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        
-        <activity
-            android:name=".Activity2"
-            android:exported="false"
             android:theme="@style/Theme.AppFeria" />
 
+        <activity android:name=".Activity2" android:exported="false"/>
         <activity android:name=".Activity3" />
         <activity android:name=".Activity4" />
+        <activity android:name=".ActivityAdmin" />
         <activity android:name=".Activity5" />
-        <activity android:name=".Activity6" />
+
 
     </application>
+
 
 </manifest>
