@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
         val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
         val savedRole = prefs.getString("role", null)
 
-        // ✅ Si ya hay sesión iniciada, mandar directo sin pedir login
+        // Si ya hay sesión iniciada
         if (savedRole == "admin") {
             startActivity(Intent(this, ActivityAdmin::class.java))
             finish()
@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
 
                     // 👤 Usuario normal: verificar o registrar en Firestore
                     db.collection("usuarios")
-                        .document(correo) // usamos correo como ID
+                        .document(correo)
                         .get()
                         .addOnSuccessListener { doc ->
                             if (doc.exists()) {

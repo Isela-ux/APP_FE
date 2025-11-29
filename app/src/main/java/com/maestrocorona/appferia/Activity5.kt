@@ -1,5 +1,8 @@
 package com.maestrocorona.appferia
 
+import android.content.Intent
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Bundle
 import android.util.Base64
 import android.widget.Toast
@@ -24,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-import android.graphics.BitmapFactory
+import com.google.firebase.firestore.SetOptions
 
 class Activity5 : ComponentActivity() {
 
@@ -135,11 +138,27 @@ fun EventDetailScreen(
             Text("📅 $date    ⏰ $time", style = MaterialTheme.typography.titleMedium, color = Color.DarkGray, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
             Text("📍 $location", style = MaterialTheme.typography.titleMedium, color = Color.Gray)
+
+            // Botón "Ver en mapa"
+            Button(
+                onClick = {
+                    val gmmIntentUri = Uri.parse("geo:0,0?q=${Uri.encode(location)}")
+                    val mapIntent = Intent(Intent.ACTION_VIEW, gmmIntentUri)
+                    mapIntent.setPackage("com.google.android.apps.maps")
+                    context.startActivity(mapIntent)
+                },
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .fillMaxWidth(0.5f),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D47A1))
+            ) {
+                Text("Ver en mapa", color = Color.White)
+            }
+
             Spacer(Modifier.height(16.dp))
             Text(description, style = MaterialTheme.typography.bodyLarge, color = Color.Black, lineHeight = 22.sp)
             Spacer(Modifier.height(24.dp))
 
-            // Botón de asistencia
             Button(
                 onClick = {
                     if (currentUserEmail.isEmpty() || eventId.isEmpty()) {
@@ -149,14 +168,22 @@ fun EventDetailScreen(
 
                     val eventRef = db.collection("eventos").document(eventId)
 
-                    // 🔹 Inicializar attendees si no existe
+                    // Actualizar asistencia de manera segura
                     eventRef.update("attendees", FieldValue.arrayUnion(currentUserEmail))
                         .addOnSuccessListener {
                             attending = true
                             Toast.makeText(context, "Tu asistencia ha sido registrada ✅", Toast.LENGTH_SHORT).show()
                         }
                         .addOnFailureListener { e ->
-                            Toast.makeText(context, "No se puede registrar asistencia: ${e.message}", Toast.LENGTH_SHORT).show()
+                            // Si falla, verificar si el campo attendees no existe y crearlo
+                            eventRef.set(mapOf("attendees" to listOf(currentUserEmail)), SetOptions.merge())
+                                .addOnSuccessListener {
+                                    attending = true
+                                    Toast.makeText(context, "Tu asistencia ha sido registrada ✅", Toast.LENGTH_SHORT).show()
+                                }
+                                .addOnFailureListener { ex ->
+                                    Toast.makeText(context, "No se puede registrar asistencia: ${ex.message}", Toast.LENGTH_SHORT).show()
+                                }
                         }
                 },
                 modifier = Modifier.fillMaxWidth(0.7f),

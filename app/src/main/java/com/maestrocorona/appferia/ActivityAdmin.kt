@@ -12,7 +12,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -30,7 +29,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.SetOptions
 import android.graphics.BitmapFactory
 import java.io.InputStream
 import java.util.*
@@ -41,7 +39,6 @@ class ActivityAdmin : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
             AdminScreen(db)
         }
@@ -53,6 +50,9 @@ class ActivityAdmin : ComponentActivity() {
 fun AdminScreen(db: FirebaseFirestore) {
     val context = LocalContext.current
     val activity = context as? Activity
+
+    val prefs = context.getSharedPreferences("app_prefs", Activity.MODE_PRIVATE)
+    val adminEmail = prefs.getString("correo", "parroquia_19@outlook.es") ?: "parroquia_19@outlook.es"
 
     var events by remember { mutableStateOf(listOf<EventAdmin>()) }
     var showDialog by remember { mutableStateOf(false) }
@@ -95,10 +95,6 @@ fun AdminScreen(db: FirebaseFirestore) {
                 actions = {
                     Button(
                         onClick = {
-                            val prefs = context.getSharedPreferences(
-                                "app_prefs",
-                                android.content.Context.MODE_PRIVATE
-                            )
                             prefs.edit().clear().apply()
                             val intent = Intent(context, MainActivity::class.java)
                             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -113,7 +109,6 @@ fun AdminScreen(db: FirebaseFirestore) {
         },
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                // Limpiar campos para crear nuevo evento
                 title = ""
                 date = ""
                 time = ""
@@ -139,7 +134,6 @@ fun AdminScreen(db: FirebaseFirestore) {
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)
                             .clickable {
-                                // Abrir diálogo para editar o eliminar
                                 title = event.title
                                 date = event.date
                                 time = event.time
@@ -171,7 +165,6 @@ fun AdminScreen(db: FirebaseFirestore) {
                             Spacer(Modifier.height(8.dp))
                             Text("Asistentes: ${event.attendees.size}", style = MaterialTheme.typography.bodyMedium)
 
-                            // Botón para ver lista de asistentes
                             Button(
                                 onClick = {
                                     val attendeeList = event.attendees.joinToString("\n")
@@ -182,15 +175,12 @@ fun AdminScreen(db: FirebaseFirestore) {
                                     ).show()
                                 },
                                 modifier = Modifier.padding(top = 8.dp)
-                            ) {
-                                Text("Ver asistentes")
-                            }
+                            ) { Text("Ver asistentes") }
                         }
                     }
                 }
             }
 
-            // Dialogo de creación/edición
             if (showDialog) {
                 AlertDialog(
                     onDismissRequest = { showDialog = false },
@@ -200,7 +190,6 @@ fun AdminScreen(db: FirebaseFirestore) {
                             OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Título") })
                             Spacer(Modifier.height(8.dp))
 
-                            // Fecha
                             Button(onClick = {
                                 val calendar = Calendar.getInstance()
                                 DatePickerDialog(context, { _, y, m, d ->
@@ -210,7 +199,6 @@ fun AdminScreen(db: FirebaseFirestore) {
 
                             Spacer(Modifier.height(8.dp))
 
-                            // Hora
                             Button(onClick = {
                                 val calendar = Calendar.getInstance()
                                 TimePickerDialog(context, { _, h, min ->
@@ -266,7 +254,9 @@ fun AdminScreen(db: FirebaseFirestore) {
                                 "time" to time,
                                 "location" to location,
                                 "description" to description,
-                                "imageUri" to if (imageBase64Str.isNotEmpty()) imageBase64Str else events.find { it.id == editingEventId }?.imageBase64.orEmpty()
+                                "imageUri" to if (imageBase64Str.isNotEmpty()) imageBase64Str else events.find { it.id == editingEventId }?.imageBase64.orEmpty(),
+                                "adminEmail" to adminEmail,
+                                "attendees" to events.find { it.id == editingEventId }?.attendees.orEmpty()
                             )
 
                             if (editingEventId == null) {
